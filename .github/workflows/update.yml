@@ -20,7 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 build.py
-      - run: mkdir site && cp index.html data.json site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

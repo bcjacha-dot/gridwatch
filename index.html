@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridwatch</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#eef0ff;--card:#fff;--ink:#17134a;--soft:#5b5890;--c:#e8432f}
 @media(prefers-color-scheme:dark){:root{--bg:#110e33;--card:#1d1950;--ink:#f1f0ff;--soft:#aeabdc}}
@@ -59,7 +59,7 @@ function show(name){
   [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===name));
   $("view").replaceChildren();name==="F1"?f1():news();
 }
-fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+Promise.resolve(/*DATA*/null).then(d=>{
   data=d;$("updated").textContent="Updated "+when(d.updated);
   Object.keys(colors).forEach(n=>{const b=el("button",n);b.onclick=()=>show(n);$("tabs").append(b)});show("F1");
 }).catch(()=>$("updated").textContent="Stories could not load. Refresh in a few minutes.");

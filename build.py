@@ -29,4 +29,7 @@ part("drivers", lambda: api("current/driverstandings.json")["StandingsTable"]["S
 part("teams", lambda: api("current/constructorstandings.json")["StandingsTable"]["StandingsLists"][0]["ConstructorStandings"])
 part("last", lambda: api("current/last/results.json")["RaceTable"]["Races"])
 if not any(data["news"].values()): raise SystemExit("No news fetched; keeping the old site")
-json.dump(data, open("data.json", "w"))
+import os
+html = open("index.html").read().replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c"))
+os.makedirs("site", exist_ok=True)
+open("site/index.html", "w").write(html)
