@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridwatch</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ff;--card:#fff;--ink:#17134a;--soft:#5b5890;--c:#e8432f}
+@media(prefers-color-scheme:dark){:root{--bg:#110e33;--card:#1d1950;--ink:#f1f0ff;--soft:#aeabdc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 48px}
+h1,h2,button{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+h1{font-size:2.6rem;font-weight:800;margin:0}h2{font-size:1.3rem;margin:28px 0 8px}
+small{color:var(--soft);display:block}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
+button{border:2px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:6px 16px;font-size:1rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.next{background:var(--c);color:#fff;border-radius:20px;padding:20px}.next small{color:#fff}
+.next b{font:800 2rem/1.1 "Bricolage Grotesque",system-ui;display:block}
+ol,ul{list-style:none;padding:0;margin:0}
+li{padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+a{color:inherit;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+</style></head><body><main>
+<h1>Gridwatch</h1><small id="updated">Loading the latest stories…</small>
+<nav id="tabs"></nav><div id="view"></div>
+<small>Unofficial fan-made site. Headlines link to their publishers. F1 data from Jolpica.</small>
+</main><script>
+const colors={F1:"#e8432f",Gaming:"#7047eb",Tech:"#007f86",Entertainment:"#c42b85",Football:"#1f7a3d"};
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const when=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
+const start=r=>new Date(r.date+"T"+(r.time||"12:00:00Z"));
+let data,tab="F1";
+function list(title,rows){
+  const v=$("view");v.append(el("h2",title));
+  if(!rows.length){v.append(el("p","Nothing here yet. Check back after the next update."));return}
+  const o=el("ol");rows.forEach(([a,b])=>{const li=el("li",null,"row");li.append(el("span",a),el("span",b));o.append(li)});v.append(o);
+}
+function f1(){
+  const f=data.f1,v=$("view"),next=f.races.find(r=>start(r)>new Date());
+  const box=el("div",null,"next");
+  if(next){const ms=start(next)-new Date(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24;
+    box.append(el("small","Next race in "+d+" days, "+h+" hours"),el("b",next.raceName),el("small",next.Circuit.circuitName+", "+(next.time?when(start(next)):next.date)))}
+  else box.append(el("b","Season break"),el("small","The next calendar will appear when it is published."));
+  v.append(box);
+  news();
+  list("Drivers",f.drivers.slice(0,10).map(d=>[d.position+". "+d.Driver.givenName+" "+d.Driver.familyName,d.points+" pts"]));
+  list("Teams",f.teams.map(t=>[t.position+". "+t.Constructor.name,t.points+" pts"]));
+  const last=f.last[0];
+  list(last?"Last race: "+last.raceName:"Last race",last?last.Results.slice(0,10).map(r=>[r.position+". "+r.Driver.familyName,r.Constructor.name]):[]);
+  list("Calendar",f.races.map(r=>[r.raceName,r.date]));
+}
+function news(){
+  const v=$("view"),items=data.news[tab];v.append(el("h2","Latest headlines"));
+  if(!items.length){v.append(el("p","No headlines right now. Check back after the next update."));return}
+  const u=el("ul");items.forEach(n=>{const li=el("li"),a=el("a",n.title);if(/^https?:/.test(n.link))a.href=n.link;a.target="_blank";a.rel="noopener";li.append(a,el("small",n.source+", "+when(n.time)));u.append(li)});v.append(u);
+}
+function show(name){
+  tab=name;document.documentElement.style.setProperty("--c",colors[name]);
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===name));
+  $("view").replaceChildren();name==="F1"?f1():news();
+}
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  data=d;$("updated").textContent="Updated "+when(d.updated);
+  Object.keys(colors).forEach(n=>{const b=el("button",n);b.onclick=()=>show(n);$("tabs").append(b)});show("F1");
+}).catch(()=>$("updated").textContent="Stories could not load. Refresh in a few minutes.");
+</script></body></html>
